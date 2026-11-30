@@ -1,0 +1,80 @@
+# Chequeo externo cada 5 minutos: ¿la tienda y la API responden desde internet?
+# Complementa infra/scripts/monitoreo.sh (que corre adentro del VPS): si se cae el VPS entero,
+# Nginx o el DNS, solo un chequeo de afuera se entera. Avisa por Telegram solo cuando cambia
+# el estado (caída / recuperación). Secretos del repo: TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.
+# GitHub puede atrasar el cron unos minutos en horas pico; para esto alcanza.
+name: Monitoreo
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # guardar el último estado en la caché
+
+concurrency:
+  group: monitoreo
+  cancel-in-progress: false
+
+jobs:
+  chequeo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITIO: https://casadelasbaterias.com.ar
+    steps:
+      - name: Último estado
+        uses: actions/cache/restore@v4
+        with:
+          path: estado
+          key: monitoreo-${{ github.run_id }}
+          restore-keys: monitoreo-
+
+      - name: Chequear
+        id: chequeo
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p estado
+          ANTES=$(cat estado/* 2>/dev/null | tr -d '\n')
+          enviar() {
+            [ -z "$TELEGRAM_BOT_TOKEN" ] && { echo "(sin Telegram) $1"; return; }
+            curl -s -m 15 -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=$1"
+          }
+          # Tres intentos separados para no avisar por un corte de un segundo.
+          probar() {
+            local i r
+            for i in 1 2 3; do
+              r=$(curl -s -m 15 -o /tmp/cuerpo -w '%{http_code}' "$1" || echo 000)
+              [ "$r" = 200 ] && { [ -z "$2" ] || grep -q "$2" /tmp/cuerpo; } && return 0
+              sleep 20
+            done
+            echo "$r"; return 1
+          }
+          revisar() { # nombre url texto-esperado descripción
+            local antes codigo
+            antes=$(cat "estado/$1" 2>/dev/null || echo ok)
+            if codigo=$(probar "$2" "$3"); then
+              [ "$antes" = falla ] && enviar "✅ $4 volvió a responder."
+              echo ok > "estado/$1"
+            else
+              [ "$antes" = ok ] && enviar "🔴 $4 no responde desde internet (HTTP $codigo). Si también falla el chequeo del VPS, puede estar caído el servidor: revisá el panel de HostGator."
+              echo falla > "estado/$1"
+            fi
+            echo "$1: $(cat "estado/$1")"
+          }
+          revisar tienda "$SITIO/" "" "La tienda ($SITIO)"
+          revisar api "$SITIO/api/v1/salud" '"ok"' "La API de la tienda"
+          [ "$ANTES" != "$(cat estado/* | tr -d '\n')" ] && echo "cambio=si" >> "$GITHUB_OUTPUT"
+          true
+
+      - name: Guardar estado (solo si cambió)
+        if: steps.chequeo.outputs.cambio == 'si'
+        uses: actions/cache/save@v4
+        with:
+          path: estado
+          key: monitoreo-${{ github.run_id }}

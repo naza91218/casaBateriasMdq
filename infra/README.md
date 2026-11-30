@@ -253,15 +253,34 @@ Si se pierde el servidor entero:
 
 Hace falta la misma `DNI_ENCRYPTION_KEY`: guardarla en el gestor de contraseñas del negocio.
 
-### 6. Monitor de caídas (US8-03)
+### 6. Bot de monitoreo por Telegram (US8-03)
 
-En [UptimeRobot](https://uptimerobot.com) (gratis), crear un monitor **HTTP(s)**:
+Dos chequeos que se complementan. Los dos avisan **solo cuando algo cambia**: 🔴 cuando se rompe y
+✅ cuando se recupera. Los mensajes no llevan datos personales.
 
-- dirección: `https://casadelasbaterias.com.ar/api/v1/salud`;
-- frecuencia: cada **5 minutos**;
-- aviso al responsable por mail y por Telegram.
+| Desde | Qué mira | Cada |
+| :- | :- | :- |
+| **Afuera**: GitHub Actions (`.github/workflows/monitoreo.yml`) | la tienda y `/api/v1/salud` desde internet (se entera si se cae el VPS, Nginx o el DNS) | 5 min |
+| **Adentro**: cron del VPS (`infra/scripts/monitoreo.sh`) | contenedores, API y base, disco (85 %), mails trabados o fallidos, alertas de pago nuevas, vencimiento del certificado | 5 min |
+| **Adentro**: el mismo script, `resumen` | "Buen día": pedidos de ayer, esperando pago, alertas, disco y certificado. Si no llega, el bot o el VPS no andan | 9:00 |
 
-La ruta responde 503 si la base no anda, así que el monitor avisa aunque la tienda cargue.
+**Alta (una vez):**
+
+1. En Telegram, hablarle a **@BotFather** → `/newbot` → nombre y usuario del bot. Copiar el token.
+2. Mandarle cualquier mensaje al bot nuevo (si no, no puede escribirte).
+3. En el VPS, completar `/srv/casa/monitoreo.env` (chmod 600) con `TELEGRAM_BOT_TOKEN=` y
+   `TELEGRAM_CHAT_ID=`. El chat id sale de `https://api.telegram.org/bot<TOKEN>/getUpdates`
+   (`message.chat.id`).
+4. Probar: `/srv/casa/scripts/monitoreo.sh prueba`.
+5. En GitHub, **Settings → Secrets and variables → Actions → Repository secrets**: los mismos
+   `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Probar con **Actions → Monitoreo → Run workflow**.
+
+El cron del VPS está en `/etc/cron.d/casa-monitoreo` y deja registro en `/var/log/casa-monitoreo.log`.
+El estado de cada chequeo vive en `/var/lib/casa-monitoreo/` (borrar un archivo lo reinicia).
+Para ver los mensajes sin mandarlos: `SIMULAR=1 /srv/casa/scripts/monitoreo.sh`.
+
+GitHub pausa los workflows programados de un repo **sin actividad por 60 días**: si eso pasa,
+llega un mail de GitHub y se reactiva con un clic en Actions.
 
 ### 7. Entrega de cuentas (US8-04)
 
@@ -277,7 +296,7 @@ como invitado. Acta para firmar:
 | Cloudflare R2 | fotos y copias | | |
 | Resend | mails | | |
 | Mercado Pago | cobros | | |
-| UptimeRobot | monitor | | |
+| Telegram | bot de monitoreo | | |
 | Google Analytics / Search Console, Meta | mediciones | | |
 | Gestor de contraseñas | claves, incluida `DNI_ENCRYPTION_KEY` | | |
 
@@ -285,7 +304,7 @@ como invitado. Acta para firmar:
 
 **La tienda no carga.**
 
-1. Mirar si UptimeRobot avisó.
+1. Mirar qué avisó el bot de Telegram.
 2. En el servidor, `cd /srv/casa/produccion && docker compose ps`. Si algún contenedor no está
    *Up* o *healthy*, ver sus registros con `docker compose logs --tail 100 backend` (o `frontend`, o `db`).
 3. Si empezó con un deploy: `deploy.sh produccion --rollback`.
