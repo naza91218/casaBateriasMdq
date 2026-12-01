@@ -268,14 +268,15 @@ Dos chequeos que se complementan. Los dos avisan **solo cuando algo cambia**: �
 
 1. En Telegram, hablarle a **@BotFather** → `/newbot` → nombre y usuario del bot. Copiar el token.
 2. Mandarle cualquier mensaje al bot nuevo (si no, no puede escribirte).
-3. En el VPS, completar `/srv/casa/monitoreo.env` (chmod 600) con `TELEGRAM_BOT_TOKEN=` y
+3. En el VPS, completar `/srv/casa/monitoreo.env` (chmod 600, dueño deploy) con `TELEGRAM_BOT_TOKEN=` y
    `TELEGRAM_CHAT_ID=`. El chat id sale de `https://api.telegram.org/bot<TOKEN>/getUpdates`
    (`message.chat.id`).
 4. Probar: `/srv/casa/scripts/monitoreo.sh prueba`.
 5. En GitHub, **Settings → Secrets and variables → Actions → Repository secrets**: los mismos
    `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Probar con **Actions → Monitoreo → Run workflow**.
 
-El cron del VPS está en `/etc/cron.d/casa-monitoreo` y deja registro en `/var/log/casa-monitoreo.log`.
+El cron del VPS está en `/etc/cron.d/casa-monitoreo`, corre como `deploy` (no root) y deja registro en
+`/var/log/casa-monitoreo.log`.
 El estado de cada chequeo vive en `/var/lib/casa-monitoreo/` (borrar un archivo lo reinicia).
 Para ver los mensajes sin mandarlos: `SIMULAR=1 /srv/casa/scripts/monitoreo.sh`.
 
