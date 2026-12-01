@@ -71,7 +71,7 @@ export class ServicioCatalogo {
     return {
       ...item,
       descripcion: fila.descripcion,
-      fotos: (fotos.get(fila.id) ?? []).map(this.d.urlFoto),
+      fotos: (fotos.get(fila.id) ?? []).map((f) => this.d.urlFoto(f.clave)),
       explicacionGama: EXPLICACION_GAMA[fila.gama],
       servicioIncluido: servicioIncluido(fila.garantiaMeses),
       autosCompatibles: autos,
@@ -103,7 +103,8 @@ export class ServicioCatalogo {
           transferenciaOEfectivo: precios.transferenciaOEfectivo.aNumero(),
           descuentoPct,
         },
-        foto: primera ? this.d.urlFoto(primera) : null,
+        foto: primera ? this.d.urlFoto(primera.clave) : null,
+        fotoIlustrativa: primera?.ilustrativa ?? false,
         disponible: f.stock > 0,
       };
     });

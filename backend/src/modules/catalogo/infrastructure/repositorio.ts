@@ -1,7 +1,12 @@
-import { and, asc, count, desc, eq, gt, inArray, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, inArray, sql, type SQL } from 'drizzle-orm';
 import type { Ejecutor } from '../../../platform/db.js';
 import type { Gama } from '../domain/precios.js';
 import { marcas, medidas, productoFotos, productos } from './schema.js';
+
+export interface FotoCatalogo {
+  clave: string;
+  ilustrativa: boolean;
+}
 
 export interface FiltrosListado {
   marca?: string | undefined; // slug
@@ -134,18 +139,29 @@ export class RepositorioCatalogo {
       .orderBy(asc(productos.nombre));
   }
 
-  /** Claves de fotos en orden, agrupadas por producto. */
-  async fotosDe(ids: string[]): Promise<Map<string, string[]>> {
-    const resultado = new Map<string, string[]>();
+  /**
+   * Fotos en orden, agrupadas por producto. Las ilustrativas (de la marca pero de otro modelo)
+   * van al final: apenas se sube una real, pasa a ser la principal.
+   */
+  async fotosDe(ids: string[]): Promise<Map<string, FotoCatalogo[]>> {
+    const resultado = new Map<string, FotoCatalogo[]>();
     if (ids.length === 0) return resultado;
     const filas = await this.db
-      .select({ productoId: productoFotos.productoId, clave: productoFotos.clave })
+      .select({
+        productoId: productoFotos.productoId,
+        clave: productoFotos.clave,
+        origen: productoFotos.origen,
+      })
       .from(productoFotos)
       .where(inArray(productoFotos.productoId, ids))
-      .orderBy(asc(productoFotos.productoId), asc(productoFotos.orden));
+      .orderBy(
+        asc(productoFotos.productoId),
+        asc(sql`${productoFotos.origen} = 'ilustrativa'`),
+        asc(productoFotos.orden),
+      );
     for (const f of filas) {
       const lista = resultado.get(f.productoId) ?? [];
-      lista.push(f.clave);
+      lista.push({ clave: f.clave, ilustrativa: f.origen === 'ilustrativa' });
       resultado.set(f.productoId, lista);
     }
     return resultado;
