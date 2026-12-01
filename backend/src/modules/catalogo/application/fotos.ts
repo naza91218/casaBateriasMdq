@@ -10,7 +10,8 @@ import { productoFotos, productos } from '../infrastructure/schema.js';
 export const MAX_FOTOS = 10;
 const LADO_MAXIMO = 1600;
 
-export type OrigenFoto = 'marca' | 'propia';
+/** marca: foto oficial del modelo; propia: sacada en el local; ilustrativa: de la marca pero de otro modelo. */
+export type OrigenFoto = 'marca' | 'propia' | 'ilustrativa';
 
 export interface Foto {
   id: string;

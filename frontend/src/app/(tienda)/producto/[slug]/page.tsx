@@ -89,7 +89,18 @@ export default async function Ficha({ params }: Props) {
           <div>
             <div className="relative grid aspect-[4/3] place-items-center rounded-md bg-gris-100 p-8">
               {fotos[0] ? (
-                <img src={fotos[0]} alt={p.nombre} className="h-full w-auto object-contain" />
+                <>
+                  <img
+                    src={fotos[0]}
+                    alt={p.fotoIlustrativa ? `${p.nombre} (foto ilustrativa)` : p.nombre}
+                    className="h-full w-auto object-contain"
+                  />
+                  {p.fotoIlustrativa && (
+                    <span className="absolute right-3 bottom-3 rounded-sm bg-blanco/90 px-2.5 py-1 text-[15px] font-semibold text-gris-600">
+                      Foto ilustrativa
+                    </span>
+                  )}
+                </>
               ) : fotoDeMarca(p.marca.slug) ? (
                 <>
                   <img

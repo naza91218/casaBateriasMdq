@@ -2,7 +2,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { sembrarBase } from '../../../src/platform/seed/base.js';
 import { sembrarCatalogo } from '../../../src/platform/seed/catalogo.js';
 import { ErrorDeDominio } from '../../../src/shared-kernel/errores.js';
-import { crearProducto, crearVehiculo, vaciarCatalogo } from '../../setup/fixtures.js';
+import {
+  crearProducto,
+  crearVehiculo,
+  fotoDePrueba,
+  vaciarCatalogo,
+} from '../../setup/fixtures.js';
 import {
   crearContextoDePrueba,
   prepararBase,
@@ -29,6 +34,27 @@ beforeEach(async () => {
 const catalogo = () => p.ctx.servicios.catalogo;
 
 describe('catálogo (US1)', () => {
+  test('foto ilustrativa: se avisa, y una foto real pasa adelante apenas se sube', async () => {
+    const prod = await crearProducto(p.ctx.db, {
+      marca: 'Sermat',
+      medida: '12x45',
+      gama: 'reforzada',
+    });
+    await p.ctx.servicios.fotos.subir(prod.id, await fotoDePrueba(), 'ilustrativa');
+
+    let [item] = (await catalogo().listar({ pagina: 1, porPagina: 24 })).items;
+    expect(item?.foto).not.toBeNull();
+    expect(item?.fotoIlustrativa).toBe(true);
+
+    const real = await p.ctx.servicios.fotos.subir(prod.id, await fotoDePrueba(), 'propia');
+    [item] = (await catalogo().listar({ pagina: 1, porPagina: 24 })).items;
+    expect(item?.fotoIlustrativa).toBe(false);
+    expect(item?.foto).toBe(real.url);
+    const ficha = await catalogo().obtenerFicha(prod.slug);
+    expect(ficha.fotos).toHaveLength(2);
+    expect(ficha.fotos[0]).toBe(real.url);
+  });
+
   test('US1-06: filtros por marca y gama combinables', async () => {
     const combinaciones = [
       ['Sermat', 'reforzada'],

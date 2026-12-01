@@ -78,6 +78,13 @@
       "when": 1795794611647,
       "tag": "0010_garantia_sermat",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796092085290,
+      "tag": "0011_foto_ilustrativa",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bot de monitoreo por Telegram, desde adentro del VPS. Cron (root), ver infra/README.md:
+# Bot de monitoreo por Telegram, desde adentro del VPS. Cron (usuario deploy), ver infra/README.md:
 #   */5 * * * *  /srv/casa/scripts/monitoreo.sh            → chequeos; avisa solo cuando algo cambia
 #   0 12 * * *   /srv/casa/scripts/monitoreo.sh resumen    → resumen diario (9:00 de Argentina)
 # Opcional: "prueba" manda un mensaje de prueba; SIMULAR=1 imprime en vez de mandar.
@@ -120,7 +120,8 @@ chequear_alertas() {
 
 dias_ssl() {
   local fin
-  fin=$(openssl x509 -enddate -noout -in "/etc/letsencrypt/live/$DOMINIO/fullchain.pem" 2>/dev/null | cut -d= -f2)
+  # Se lee el certificado que sirve Nginx (no hace falta ser root para leerlo).
+  fin=$(echo | openssl s_client -connect 127.0.0.1:443 -servername "$DOMINIO" 2>/dev/null         | openssl x509 -enddate -noout 2>/dev/null | cut -d= -f2)
   [ -z "$fin" ] && { echo "?"; return; }
   echo $(( ($(date -d "$fin" +%s) - $(date +%s)) / 86400 ))
 }

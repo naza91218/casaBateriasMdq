@@ -33,7 +33,7 @@ export const estadoProducto = pgEnum('estado_producto', [
   'pausado',
   'archivado',
 ]);
-export const origenFoto = pgEnum('origen_foto', ['marca', 'propia']);
+export const origenFoto = pgEnum('origen_foto', ['marca', 'propia', 'ilustrativa']);
 
 export const productos = pgTable(
   'productos',

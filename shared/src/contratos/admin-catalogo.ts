@@ -24,7 +24,7 @@ export const FotoAdmin = z.object({
   id: z.string(),
   url: z.string(),
   orden: z.number().int(),
-  origen: z.enum(['marca', 'propia']),
+  origen: z.enum(['marca', 'propia', 'ilustrativa']),
 });
 
 export const ProductoAdmin = z.object({

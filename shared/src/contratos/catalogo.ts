@@ -31,6 +31,8 @@ export const ItemProducto = z.object({
   garantiaMeses: z.number().int(),
   precios: Precios,
   foto: z.string().nullable(),
+  /** La foto es de la marca pero de otro modelo: la tienda lo aclara. */
+  fotoIlustrativa: z.boolean(),
   disponible: z.boolean(),
 });
 export type ItemProducto = z.infer<typeof ItemProducto>;

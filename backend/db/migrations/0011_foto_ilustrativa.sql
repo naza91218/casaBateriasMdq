@@ -1,0 +1,1 @@
+ALTER TYPE "public"."origen_foto" ADD VALUE 'ilustrativa';

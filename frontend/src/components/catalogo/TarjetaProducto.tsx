@@ -21,7 +21,14 @@ export function TarjetaProducto({ p, whatsapp }: { p: ItemProducto; whatsapp: st
       >
         {p.foto ? (
           // Las fotos vienen del almacenamiento de la API (R2): tamaño ya optimizado en WebP.
-          <img src={p.foto} alt="" loading="lazy" className="size-full object-contain" />
+          <>
+            <img src={p.foto} alt="" loading="lazy" className="size-full object-contain" />
+            {p.fotoIlustrativa && (
+              <span className="absolute right-2 bottom-2 rounded-sm bg-blanco/90 px-2 py-0.5 text-[14px] font-semibold text-gris-600">
+                Foto ilustrativa
+              </span>
+            )}
+          </>
         ) : ilustrativa ? (
           <>
             <img src={ilustrativa} alt="" loading="lazy" className="size-full object-contain" />
