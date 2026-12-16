@@ -89,7 +89,8 @@ export function Marcas() {
             <Palabras texto="nacionales" desde={1} className="text-naranja" />
           </h2>
           <p className="mt-3 max-w-[44ch] text-gris-300 md:mt-0">
-            Trabajamos con fabricantes argentinos: repuestos y garantía sin vueltas.
+            Trabajamos con las principales marcas argentinas y te asesoramos para elegir la que
+            mejor se adapta a tu auto y a tu uso.
           </p>
         </div>
         <ul className="aparece mt-10 grid grid-cols-2 gap-3 md:mt-12 md:grid-cols-4 md:gap-5">

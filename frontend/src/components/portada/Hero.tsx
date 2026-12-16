@@ -23,8 +23,8 @@ export function Hero({ whatsappUrl }: { whatsappUrl: string }) {
       <div className="mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-12 pb-32 md:grid-cols-[1.25fr_1fr] md:gap-12 md:px-12 md:pt-16 md:pb-40">
         <div>
           <h1 id="hero-titulo" className="al-cargar titular text-[48px] md:text-[84px]">
-            <Palabras texto="La batería de tu auto," />{' '}
-            <Palabras texto="colocada en tu casa" desde={5} className="text-naranja" />
+            <Palabras texto="45 años poniendo en marcha" />{' '}
+            <Palabras texto="a Mar del Plata" desde={5} className="text-naranja" />
           </h1>
           <p
             style={demora(0.12)}
@@ -85,7 +85,7 @@ export function Hero({ whatsappUrl }: { whatsappUrl: string }) {
             className="losa entra-losa absolute -bottom-3 left-[4%] bg-blanco px-4 py-2 text-negro shadow-[0_14px_24px_-12px_rgb(0_0_0/0.7)]"
           >
             <span className="titular block text-[22px] italic md:text-[28px]">
-              45 años <span className="text-rojo-texto">cargando confianza</span>
+              Arrancás <span className="text-naranja">hoy mismo</span>
             </span>
           </p>
         </div>
