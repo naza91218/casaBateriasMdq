@@ -34,14 +34,16 @@ export default async function QuienesSomos() {
           <section>
             <h2 className="titular text-[34px] md:text-[44px]">Cómo empezó</h2>
             <p className="mt-3 max-w-[60ch] leading-relaxed">
-              [Historia del local: el año en que abrió, quién lo fundó y cómo creció. Texto a cargar
-              por Mateo.]
+              El local nació el 19 de junio de 1980, fundado por Miguel Larrea. A lo largo de los
+              años fuimos creciendo junto a empresas que confiaron en nuestro trabajo y junto a
+              nuestros clientes.
             </p>
           </section>
           <section>
             <h2 className="titular text-[34px] md:text-[44px]">Quién te atiende</h2>
             <p className="mt-3 max-w-[60ch] leading-relaxed">
-              [El equipo de hoy: nombres, qué hace cada uno y desde cuándo está en el local.]
+              La atención está a cargo de Miguel Larrea, fundador y presente desde el día uno, junto
+              a Mateo Larrea, parte del equipo desde hace 2 años.
             </p>
           </section>
           <section>
