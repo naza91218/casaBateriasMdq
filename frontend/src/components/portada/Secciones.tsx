@@ -290,8 +290,13 @@ export function Historia() {
             <Palabras texto="en el mercado" desde={2} className="text-blanco" />
           </h2>
           <p className="mt-6 max-w-[48ch] text-[19px] leading-relaxed">
-            [Historia del local: cómo empezó, quién lo atiende hoy y por qué la gente vuelve. Texto
-            a cargar por Mateo.]
+            El local nació el 19 de junio de 1980, fundado por Miguel Larrea. A lo largo de los años
+            fuimos creciendo junto a empresas que confiaron en nuestro trabajo y junto a nuestros
+            clientes.
+          </p>
+          <p className="mt-4 max-w-[48ch] text-[19px] leading-relaxed">
+            La atención está a cargo de Miguel Larrea, fundador y presente desde el día uno, junto a
+            Mateo Larrea, parte del equipo desde hace 2 años.
           </p>
           <Link href="/quienes-somos" className="boton boton-negro mt-8">
             Conocé nuestra historia
